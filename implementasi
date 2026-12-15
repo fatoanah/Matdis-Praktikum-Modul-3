@@ -1,0 +1,201 @@
+# =====================================================
+# TUGAS 9: VISUALISASI GRAF DAN SHORTEST PATH
+# Modul 3 - Teori Graf dan Algoritma Graf
+# =====================================================
+
+# CELL 1: IMPORT LIBRARY
+import networkx as nx
+import matplotlib.pyplot as plt
+import numpy as np
+
+# =====================================================
+# CELL 2: DEFINISI GRAF
+# =====================================================
+
+G = nx.Graph()
+
+# Tambahkan edge dengan bobot
+edges = [
+    ("A", "B", 4),
+    ("A", "C", 2),
+    ("B", "D", 3),
+    ("C", "D", 1),
+    ("D", "E", 5)
+]
+
+for u, v, w in edges:
+    G.add_edge(u, v, weight=w)
+
+# =====================================================
+# CELL 3: ADJACENCY LIST BERBOBOT
+# =====================================================
+
+graph = {
+    "A": [("B", 4), ("C", 2)],
+    "B": [("A", 4), ("D", 3)],
+    "C": [("A", 2), ("D", 1)],
+    "D": [("B", 3), ("C", 1), ("E", 5)],
+    "E": [("D", 5)]
+}
+
+# Iterasi untuk verifikasi
+print("ADJACENCY LIST BERBOBOT")
+
+for vertex, neighbors in graph.items():
+    print(f"\nVertex {vertex}:")
+    for neighbor, weight in neighbors:
+        print(f"  -> {neighbor} (bobot: {weight})")
+
+# =====================================================
+# CELL 4: MENAMPILKAN BOBOT EDGE
+# =====================================================
+
+pos = nx.spring_layout(G, seed=42)
+
+# Gambar graf dasar
+nx.draw(
+    G,
+    pos,
+    with_labels=True,
+    node_color="lightblue",
+    node_size=1000,
+    font_size=12
+)
+
+# Tampilkan bobot edge
+labels = nx.get_edge_attributes(G, "weight")
+
+nx.draw_networkx_edge_labels(
+    G,
+    pos,
+    edge_labels=labels
+)
+
+plt.title("Graf Jaringan - Modul 3")
+plt.show()
+
+# =====================================================
+# CELL 5: MENCARI SHORTEST PATH
+# =====================================================
+
+# Menentukan titik awal dan tujuan
+source = "A"
+target = "E"
+
+# Menggunakan algoritma Dijkstra
+shortest_path = nx.shortest_path(
+    G,
+    source=source,
+    target=target,
+    weight="weight"
+)
+
+# Menghitung total bobot
+total_weight = nx.shortest_path_length(
+    G,
+    source=source,
+    target=target,
+    weight="weight"
+)
+
+print("\nHASIL SHORTEST PATH")
+print("Titik awal       :", source)
+print("Titik tujuan     :", target)
+print("Jalur terpendek  :", " -> ".join(shortest_path))
+print("Total bobot      :", total_weight)
+
+# =====================================================
+# CELL 6: MENONJOLKAN SHORTEST PATH
+# =====================================================
+
+# Membuat pasangan edge dari shortest path
+path_edges = list(zip(shortest_path, shortest_path[1:]))
+
+# Menggunakan frozenset agar arah edge tidak berpengaruh
+path_edge_set = {
+    frozenset(edge) for edge in path_edges
+}
+
+# Layout graf
+pos = nx.spring_layout(G, seed=42)
+
+# Gambar semua edge (abu-abu)
+nx.draw_networkx_edges(
+    G,
+    pos,
+    edge_color="gray",
+    width=2
+)
+
+# Gambar semua node
+nx.draw_networkx_nodes(
+    G,
+    pos,
+    node_color="lightblue",
+    node_size=1000
+)
+
+# Label node
+nx.draw_networkx_labels(G, pos)
+
+# Warna khusus untuk shortest path
+edge_colors = [
+    "red" if frozenset(edge) in path_edge_set else "gray"
+    for edge in G.edges()
+]
+
+# Gambar edge dengan warna berbeda
+nx.draw_networkx_edges(
+    G,
+    pos,
+    edge_color=edge_colors,
+    width=[
+        4 if frozenset(edge) in path_edge_set else 1
+        for edge in G.edges()
+    ]
+)
+
+# Tampilkan bobot edge
+labels = nx.get_edge_attributes(G, "weight")
+
+nx.draw_networkx_edge_labels(
+    G,
+    pos,
+    edge_labels=labels,
+    font_color="darkred"
+)
+
+plt.title(
+    f"Shortest Path: {' -> '.join(shortest_path)} "
+    f"(Total Bobot: {total_weight})"
+)
+
+plt.axis("off")
+plt.show()
+
+# =====================================================
+# CELL 7: SIMPAN VISUALISASI
+# =====================================================
+
+plt.figure(figsize=(8, 6))
+
+nx.draw(
+    G,
+    pos,
+    with_labels=True,
+    node_color="lightblue",
+    node_size=1000
+)
+
+nx.draw_networkx_edge_labels(
+    G,
+    pos,
+    edge_labels=labels
+)
+
+plt.title("Visualisasi Graf - Modul 3")
+plt.axis("off")
+
+plt.savefig("graph.png", dpi=150, bbox_inches="tight")
+
+print("\nVisualisasi berhasil disimpan sebagai graph.png")
